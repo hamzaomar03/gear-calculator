@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AGMA Gear Bending Stress Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>AGMA Gear Bending Stress Calculator</h1>
+
+  <div class="box">
+    <h2>1. Input Data</h2>
+
+    <label>Pinion Teeth Np</label>
+    <input id="Np" type="number" step="any">
+
+    <label>Gear Teeth Ng</label>
+    <input id="Ng" type="number" step="any">
+
+    <label>Diametral Pitch Pd</label>
+    <input id="Pd" type="number" step="any">
+
+    <label>Speed n (rpm)</label>
+    <input id="n" type="number" step="any">
+
+    <label>Power H (hp)</label>
+    <input id="H" type="number" step="any">
+
+    <label>Face Width F (in)</label>
+    <input id="F" type="number" step="any">
+
+    <label>Quality Number Qv</label>
+    <input id="Qv" type="number" step="any">
+  </div>
+
+  <div class="box">
+    <h2>2. Basic Calculated Values</h2>
+
+    <div class="factor-note">
+      <strong>Basic Values</strong>
+      <p>These values are calculated before the dynamic factor.</p>
+      <p>dp = Np / Pd</p>
+      <p>V = πdn / 12</p>
+      <p>Wt = 33000H / V</p>
+    </div>
+
+    <div class="auto-factor">
+      <p>Pitch Diameter dp = <span id="dpDisplay">Fill Np and Pd</span> in</p>
+      <p>Pitch-Line Velocity V = <span id="vDisplay">Fill Np, Pd, and n</span> ft/min</p>
+      <p>Transmitted Load Wt = <span id="wtDisplay">Fill H and V</span> lbf</p>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>3. Factors</h2>
+
+    <h3>Overload Factor Ko</h3>
+
+    <div class="factor-note">
+      <strong>Overload Factor (Ko)</strong>
+      <p>The factor Ko is selected based on the AGMA Overload Factor Table.</p>
+    </div>
+
+    <label>Power Source</label>
+    <select id="powerSource">
+      <option value="0">Uniform</option>
+      <option value="1">Light Shock</option>
+      <option value="2">Medium Shock</option>
+    </select>
+
+    <label>Driven Machine</label>
+    <select id="drivenMachine">
+      <option value="0">Uniform</option>
+      <option value="1">Moderate Shock</option>
+      <option value="2">Heavy Shock</option>
+    </select>
+
+    <div class="auto-factor">
+      <p>Calculated Overload Factor Ko = <span id="koDisplay">-</span></p>
+    </div>
+
+    <h3>Dynamic Factor Kv</h3>
+
+    <div class="factor-note">
+      <strong>Dynamic Factor (Kv)</strong>
+      <p>The factor Kv is calculated based on Eq. (14-27), using Qv and pitch-line velocity V.</p>
+    </div>
+
+    <div class="auto-factor">
+      <p>B = <span id="bDisplay">Fill Qv</span></p>
+      <p>A = <span id="aDisplay">Fill Qv</span></p>
+      <p>Calculated Dynamic Factor Kv = <span id="kvDisplay">Fill Qv and V</span></p>
+    </div>
+
+    <h3>Size Factor Ks</h3>
+
+    <div class="factor-note">
+      <strong>Size Factor (Ks)</strong>
+      <p>The factor Ks is calculated based on Eq. (14-30): Ks = 1.192 [(F√Y) / Pd]^0.0535</p>
+      <p>If the number of teeth is not in the table, linear interpolation is used.</p>
+    </div>
+
+    <div class="auto-factor">
+      <p>Lewis Form Factor Pinion Yp = <span id="ypDisplay">Fill Np, Ng, Pd, and F</span></p>
+      <p>Lewis Form Factor Gear Yg = <span id="ygDisplay">Fill Np, Ng, Pd, and F</span></p>
+      <p>Calculated Size Factor Pinion Ksp = <span id="kspDisplay">Fill Np, Ng, Pd, and F</span></p>
+      <p>Calculated Size Factor Gear Ksg = <span id="ksgDisplay">Fill Np, Ng, Pd, and F</span></p>
+    </div>
+
+    <h3>Load Distribution Factor Km</h3>
+
+    <div class="factor-note">
+      <strong>Load Distribution Factor (Km)</strong>
+      <p>Choose automatic calculation based on questions, or enter Km manually.</p>
+      <p>Km = 1 + Cmc(Cpf Cpm + Cma Ce)</p>
+    </div>
+
+    <label>Km Calculation Mode</label>
+    <select id="kmMode">
+      <option value="auto">Automatic based on questions</option>
+      <option value="manual">Manual input</option>
+    </select>
+
+    <div id="kmAutoSection">
+      <label>Tooth Condition</label>
+      <select id="toothCondition">
+        <option value="1">Uncrowned teeth</option>
+        <option value="0.8">Crowned teeth</option>
+      </select>
+
+      <label>Pinion Mounting Condition</label>
+      <select id="pinionMounting">
+        <option value="1">Straddle-mounted, S1/S &lt; 0.175</option>
+        <option value="1.1">Straddle-mounted, S1/S ≥ 0.175</option>
+        <option value="1">Not straddle-mounted / unknown</option>
+      </select>
+
+      <label>Gear Unit Type</label>
+      <select id="gearUnitType">
+        <option value="open">Open gearing</option>
+        <option value="commercial">Commercial enclosed gear unit</option>
+        <option value="precision">Precision enclosed gear unit</option>
+        <option value="extraPrecision">Extra-precision enclosed gear unit</option>
+      </select>
+
+      <label>Gear Adjustment</label>
+      <select id="gearAdjustment">
+        <option value="1">Other conditions</option>
+        <option value="0.8">Adjusted at assembly / improved by lapping</option>
+      </select>
+
+      <div class="auto-factor">
+        <p>Cpf = <span id="cpfDisplay">Fill Np, Pd, and F</span></p>
+        <p>Cma = <span id="cmaDisplay">Fill F</span></p>
+        <p>Cmc = <span id="cmcDisplay">-</span></p>
+        <p>Cpm = <span id="cpmDisplay">-</span></p>
+        <p>Ce = <span id="ceDisplay">-</span></p>
+        <p>Calculated Load Distribution Factor Km = <span id="kmDisplay">Fill Np, Pd, and F</span></p>
+      </div>
+    </div>
+
+    <div id="kmManualSection" class="hidden">
+      <label>Enter Load Distribution Factor Km</label>
+      <input id="kmManual" type="number" step="any" value="1">
+    </div>
+
+    <h3>Rim Thickness Factor KB</h3>
+
+    <div class="factor-note">
+      <strong>Rim Thickness Factor (KB)</strong>
+      <p>Choose automatic calculation using backup ratio mB, or enter KB manually from Fig. (14-16).</p>
+      <p>For a solid gear, KB = 1.</p>
+    </div>
+
+    <label>KB Calculation Mode</label>
+    <select id="kbMode">
+      <option value="auto">Automatic based on backup ratio</option>
+      <option value="manual">Manual input from figure</option>
+    </select>
+
+    <div id="kbAutoSection">
+      <label>Is the gear solid?</label>
+      <select id="gearSolid">
+        <option value="yes">Yes, solid gear</option>
+        <option value="no">No, rimmed gear</option>
+      </select>
+
+      <div id="kbNonSolidSection" class="hidden">
+        <label>How do you want to find backup ratio mB?</label>
+        <select id="kbInputMethod">
+          <option value="mb">Enter backup ratio mB directly</option>
+          <option value="tr">Enter rim thickness tR and calculate mB</option>
+        </select>
+
+        <div id="directMbBox">
+          <label>Backup Ratio mB</label>
+          <input id="mBInput" type="number" step="any">
+        </div>
+
+        <div id="rimThicknessBox" class="hidden">
+          <label>Rim Thickness tR (in)</label>
+          <input id="tRInput" type="number" step="any">
+        </div>
+      </div>
+
+      <div class="auto-factor">
+        <p>Whole Tooth Depth ht = <span id="htDisplay">-</span></p>
+        <p>Backup Ratio mB = <span id="mbDisplay">Solid gear</span></p>
+        <p>Calculated Rim Thickness Factor KB = <span id="kbDisplay">1.0000</span></p>
+      </div>
+    </div>
+
+    <div id="kbManualSection" class="hidden">
+      <label>Enter Rim Thickness Factor KB</label>
+      <input id="kbManual" type="number" step="any" value="1">
+    </div>
+
+    <h3>Stress-Cycle Factor YN</h3>
+
+    <div class="factor-note">
+      <strong>Stress-Cycle Factor (YN)</strong>
+      <p>The user selects the curve from Fig. 14-14, then the website applies the selected equation.</p>
+      <p>If gear load cycles are left empty, the website calculates Ncg = Ncp × Np / Ng.</p>
+    </div>
+
+    <label>Pinion Load Cycles Ncp</label>
+    <input id="Ncp" type="number" step="any" placeholder="Example: 100000000">
+
+    <label>Gear Load Cycles Ncg optional</label>
+    <input id="Ncg" type="number" step="any" placeholder="Leave empty to calculate automatically">
+
+    <label>Pinion YN Curve</label>
+    <select id="ynCurvePinion">
+      <option value="highUpper">High-cycle upper: YN = 1.3558 N^-0.0178</option>
+      <option value="highLower">High-cycle lower: YN = 1.6831 N^-0.0323</option>
+      <option value="curve400">400 HB: YN = 9.4518 N^-0.148</option>
+      <option value="case250">Case carburized / 250 HB: YN = 6.1514 N^-0.1192</option>
+      <option value="nitrided">Nitrided: YN = 4.9404 N^-0.1045</option>
+      <option value="curve3517">Curve: YN = 3.517 N^-0.0817</option>
+      <option value="curve160">160 HB: YN = 2.3194 N^-0.0538</option>
+    </select>
+
+    <label>Gear YN Curve</label>
+    <select id="ynCurveGear">
+      <option value="highUpper">High-cycle upper: YN = 1.3558 N^-0.0178</option>
+      <option value="highLower">High-cycle lower: YN = 1.6831 N^-0.0323</option>
+      <option value="curve400">400 HB: YN = 9.4518 N^-0.148</option>
+      <option value="case250">Case carburized / 250 HB: YN = 6.1514 N^-0.1192</option>
+      <option value="nitrided">Nitrided: YN = 4.9404 N^-0.1045</option>
+      <option value="curve3517">Curve: YN = 3.517 N^-0.0817</option>
+      <option value="curve160">160 HB: YN = 2.3194 N^-0.0538</option>
+    </select>
+
+    <div class="auto-factor">
+      <p>Pinion Load Cycles Ncp = <span id="ncpDisplay">Fill Ncp</span></p>
+      <p>Gear Load Cycles Ncg = <span id="ncgDisplay">Fill Ncp, Np, and Ng</span></p>
+      <p>Stress-Cycle Factor Pinion YNp = <span id="ynpDisplay">Fill cycles</span></p>
+      <p>Stress-Cycle Factor Gear YNg = <span id="yngDisplay">Fill cycles</span></p>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>4. Manual Data</h2>
+
+    <div class="factor-note">
+      <strong>Manual Values</strong>
+      <p>These values are usually taken from figures, tables, or given directly in the problem.</p>
+    </div>
+
+    <label>Pinion Geometry Factor Jp</label>
+    <input id="Jp" type="number" step="any">
+
+    <label>Gear Geometry Factor Jg</label>
+    <input id="Jg" type="number" step="any">
+
+    <label>Allowable Stress Pinion Stp (psi)</label>
+    <input id="Stp" type="number" step="any">
+
+    <label>Allowable Stress Gear Stg (psi)</label>
+    <input id="Stg" type="number" step="any">
+
+    <label>Temperature Factor KT</label>
+    <input id="KT" type="number" step="any" value="1">
+
+    <label>Reliability Factor KR</label>
+    <input id="KR" type="number" step="any" value="1">
+
+    <button onclick="calculateFinal()">Calculate Final Stress & Safety Factor</button>
+    <button class="secondary-btn" onclick="resetPage()">Reset</button>
+  </div>
+
+  <div class="box">
+    <h2>5. Final Results</h2>
+
+    <div class="factor-note">
+      <strong>Final Equations</strong>
+      <p>Bending stress is calculated using AGMA bending stress Eq. (14-15).</p>
+      <p>Factor of safety is calculated using Eq. (14-41).</p>
+    </div>
+
+    <p>Final Ko = <span id="finalKo">-</span></p>
+    <p>Final Kv = <span id="finalKv">-</span></p>
+    <p>Final Ksp = <span id="finalKsp">-</span></p>
+    <p>Final Ksg = <span id="finalKsg">-</span></p>
+    <p>Final Km = <span id="finalKm">-</span></p>
+    <p>Final KB = <span id="finalKB">-</span></p>
+    <p>Final YNp = <span id="finalYNp">-</span></p>
+    <p>Final YNg = <span id="finalYNg">-</span></p>
+
+    <p>Bending Stress Pinion σp = <span id="sigmaP">-</span> psi</p>
+    <p>Bending Stress Gear σg = <span id="sigmaG">-</span> psi</p>
+
+    <p>Safety Factor Pinion SFp = <span id="SFp">-</span></p>
+    <p>Safety Factor Gear SFg = <span id="SFg">-</span></p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
